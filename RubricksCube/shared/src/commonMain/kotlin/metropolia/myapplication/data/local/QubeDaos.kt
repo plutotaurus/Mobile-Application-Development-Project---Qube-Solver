@@ -1,5 +1,7 @@
 package metropolia.myapplication.data.local
 
+import metropolia.myapplication.AlgorithmStatus
+
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -8,8 +10,45 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+internal data class ProfileStats(
+    val solvingMethod: String?,
+    val cubeBrand: String?,
+    val bestTime: Long?,
+    val algorithmCount: Int,
+    val learning: Int,
+    val learned: Int,
+    val races: Int,
+    val wins: Int,
+    val friends: Int,
+)
+
 @Dao
 internal abstract class UserDao {
+    @Query("""
+        SELECT u.solvingMethod, u.cubeBrand,
+            (SELECT MIN(timeMs) FROM solve_times
+             WHERE userId IS u.userId AND cubeType = '3x3') AS bestTime,
+            (SELECT COUNT(*) FROM algorithms) AS algorithmCount,
+            (SELECT COUNT(*) FROM algorithm_progress WHERE profile = :profile AND status = 'Learning') AS learning,
+            (SELECT COUNT(*) FROM algorithm_progress WHERE profile = :profile AND status = 'Learned') AS learned,
+            (SELECT COUNT(*) FROM race_participants WHERE userId = u.userId AND position IS NOT NULL) AS races,
+            (SELECT COUNT(*) FROM race_participants WHERE userId = u.userId AND position = 1) AS wins,
+            (SELECT COUNT(*) FROM (
+                SELECT receiverUserId FROM friendships WHERE requesterUserId = u.userId AND LOWER(status) = 'accepted'
+                UNION
+                SELECT requesterUserId FROM friendships WHERE receiverUserId = u.userId AND LOWER(status) = 'accepted'
+            )) AS friends
+        FROM (SELECT 1) LEFT JOIN users u ON u.username = :username
+        WHERE :username IS NULL OR u.userId IS NOT NULL
+    """)
+    abstract fun observeProfileStats(username: String?, profile: String): Flow<ProfileStats?>
+
+    @Query("""
+        UPDATE users SET solvingMethod = :method, cubeBrand = :brand, email = :email
+        WHERE userId = :userId
+    """)
+    abstract suspend fun updateProfile(userId: String, method: String?, brand: String?, email: String?): Int
+
     @Upsert
     abstract suspend fun save(user: UserEntity)
 
@@ -42,12 +81,41 @@ internal abstract class AlgorithmDao {
     abstract fun observeForUser(userId: String): Flow<List<AlgorithmEntity>>
 
     @Query("""
-        SELECT algorithms.*, algorithm_favourites.algorithmText AS favouriteText
+        SELECT algorithms.*, algorithm_favourites.algorithmText AS favouriteText,
+               COALESCE(algorithm_progress.status, 'Unlearned') AS status
         FROM algorithms
         LEFT JOIN algorithm_favourites USING (algorithmId)
+        LEFT JOIN algorithm_progress ON algorithm_progress.algorithmId = algorithms.algorithmId
+            AND algorithm_progress.profile = :profile
         ORDER BY algorithms.type, algorithms.algorithmId
     """)
-    abstract fun observeAll(): Flow<List<AlgorithmWithFavourite>>
+    abstract fun observeAll(profile: String = ""): Flow<List<AlgorithmWithFavourite>>
+
+    @Query("SELECT status FROM algorithm_progress WHERE profile = :profile AND algorithmId = :id")
+    protected abstract suspend fun readStatus(profile: String, id: String): AlgorithmStatus?
+
+    @Upsert
+    protected abstract suspend fun saveProgress(progress: AlgorithmProgressEntity)
+
+    @Transaction
+    open suspend fun cycleStatus(profile: String, id: String) {
+        val current = readStatus(profile, id) ?: AlgorithmStatus.Unlearned
+        saveProgress(AlgorithmProgressEntity(profile, id, current.next()))
+    }
+
+    @Query("""
+        INSERT OR IGNORE INTO algorithm_progress (profile, algorithmId, status)
+        SELECT :profile, algorithmId, :status FROM algorithms WHERE algorithmId = :id
+    """)
+    protected abstract suspend fun importStatus(profile: String, id: String, status: AlgorithmStatus)
+
+    @Transaction
+    open suspend fun importLegacyProgress(profile: String, statuses: Map<String, AlgorithmStatus>) {
+        if (statuses.isEmpty()) return
+        if (markCatalogImported(HistoryImportEntity("algorithm_progress:$profile")) != -1L) {
+            for ((id, status) in statuses) importStatus(profile, id, status)
+        }
+    }
 
     @Upsert
     abstract suspend fun saveFavourite(favourite: AlgorithmFavouriteEntity)
@@ -168,6 +236,13 @@ internal abstract class SocialDao {
 
 @Dao
 internal interface BadgeDao {
+    @Query("""
+        SELECT b.* FROM badges b JOIN user_badges ub USING (badgeId)
+        JOIN users u ON u.userId = ub.userId
+        WHERE u.username = :username ORDER BY b.title
+    """)
+    fun observeProfileBadges(username: String?): Flow<List<BadgeEntity>>
+
     @Upsert
     suspend fun save(badge: BadgeEntity)
 

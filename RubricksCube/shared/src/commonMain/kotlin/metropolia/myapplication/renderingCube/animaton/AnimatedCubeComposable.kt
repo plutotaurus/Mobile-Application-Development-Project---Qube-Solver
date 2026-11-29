@@ -16,16 +16,18 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.StrokeCap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import metropolia.myapplication.data.Cube
 import metropolia.myapplication.data.SequenceMove
 import metropolia.myapplication.data.parseMoveSequence
 import metropolia.myapplication.renderingCube.Camera
 import metropolia.myapplication.renderingCube.renderCube
-import kotlin.time.Duration.Companion.milliseconds
+import metropolia.myapplication.ui.QubeButton
+import metropolia.myapplication.ui.QubeButtonStyle
 
 @Composable
 fun AnimatedCubeRendering(
@@ -59,7 +61,7 @@ fun AnimatedCubeRendering(
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = Color.White
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier
@@ -71,9 +73,7 @@ fun AnimatedCubeRendering(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Start
                 ) {
-                    Button(onClick = onClose) {
-                        Text("Back")
-                    }
+                    QubeButton("Back", onClose, style = QubeButtonStyle.Text)
                 }
 
                 Column(
@@ -91,10 +91,15 @@ fun AnimatedCubeRendering(
                             animator.cube,
                             camera,
                             size.width,
-                            size.height
+                            size.height,
+                            animator.activeMove,
+                            animator.rotation.value,
+                            animator.wholeCubeTurn,
                         )
 
-                        for ((points, _, _, color) in faces) {
+                        for (face in faces) {
+                            val points = face.points
+                            val color = face.color
                             val path = Path().apply {
                                 moveTo(points[0].x, points[0].y)
 
@@ -112,6 +117,10 @@ fun AnimatedCubeRendering(
                                 Color.Black,
                                 style = Stroke(width = 2f)
                             )
+                            val ink = if (color.color.luminance() > 0.18f) Color.Black else Color.White
+                            face.arrow.zipWithNext { a, b ->
+                                drawLine(ink, a, b, 2.dp.toPx(), cap = StrokeCap.Round)
+                            }
                         }
                     }
 
@@ -160,7 +169,7 @@ fun AnimatedCubeRendering(
                                                             }
 
                                                             is SequenceMove.CubeTurn -> {
-                                                                animator.rotateCube(selectedMove.direction)
+                                                                animator.animateCubeTurn(selectedMove.direction)
                                                             }
                                                         }
                                                     }
@@ -193,14 +202,15 @@ fun AnimatedCubeRendering(
                     }
                 }
 
-                Row(
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Button(
+                    QubeButton(
+                        label = "Play",
                         onClick = {
-                            if (playbackJob?.isActive == true) return@Button
+                            if (playbackJob?.isActive == true) return@QubeButton
 
-                            val moves = parseMoveSequence(moveSequence) ?: return@Button
+                            val moves = parseMoveSequence(moveSequence) ?: return@QubeButton
 
                             playbackJob = scope.launch {
                                 isPlayingSequence = true
@@ -215,8 +225,7 @@ fun AnimatedCubeRendering(
                                             }
 
                                             is SequenceMove.CubeTurn -> {
-                                                animator.rotateCube(sequenceMove.direction)
-                                                delay(500.milliseconds)
+                                                animator.animateCubeTurn(sequenceMove.direction)
                                             }
                                         }
                                     }
@@ -227,10 +236,10 @@ fun AnimatedCubeRendering(
                             }
                         },
                         enabled = !isPlayingSequence
-                    ) {
-                        Text("Play")
-                    }
-                    Button(
+                    )
+                    QubeButton(
+                        label = "Stop",
+                        style = QubeButtonStyle.Tonal,
                         onClick = {
                             scope.launch {
                                 playbackJob?.cancelAndJoin()
@@ -239,11 +248,11 @@ fun AnimatedCubeRendering(
                             }
                         },
                         enabled = isPlayingSequence
-                    ) {
-                        Text("Stop")
-                    }
+                    )
 
-                    Button(
+                    QubeButton(
+                        label = "Reset cube",
+                        style = QubeButtonStyle.Outlined,
                         onClick = {
                             scope.launch {
                                 animator.reset()
@@ -251,9 +260,7 @@ fun AnimatedCubeRendering(
                             }
                         },
                         enabled = !isPlayingSequence && !animator.isAnimating
-                    ) {
-                        Text("Reset cube")
-                    }
+                    )
                 }
             }
         }
