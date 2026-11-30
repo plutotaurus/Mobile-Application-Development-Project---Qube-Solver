@@ -27,6 +27,7 @@ class QubeDatabaseMigrationTest {
                 database.close()
 
                 BundledSQLiteDriver().open(context.getDatabasePath(name).absolutePath).use { connection ->
+                    connection.execSQL("DROP TABLE trigger_preferences")
                     connection.execSQL("DROP TABLE algorithm_progress")
                     if (!hasPasswordHash) connection.execSQL("ALTER TABLE users DROP COLUMN passwordHash")
                     val hash = if (hasPasswordHash) "126aa9017c1750016a1fc660f488c8ee"

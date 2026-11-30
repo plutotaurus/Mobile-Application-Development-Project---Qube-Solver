@@ -51,6 +51,13 @@ enum class Move(
     WIDE_L2(0, -1, 180f, wide = true)
 }
 
+// Phone keyboards and copied algorithms use several glyphs for the inverse-turn mark.
+private val inverseMarks = Regex("[‘’‛′ʹʼ＇`´]")
+private val moveWhitespace = Regex("\\s+")
+
+internal fun normalizeMoveNotation(input: String): String =
+    input.trim().replace(inverseMarks, "'").replace(moveWhitespace, " ")
+
 fun parseMoveSequence(input: String): List<SequenceMove>? {
 
     val moveMap = mapOf(
@@ -104,7 +111,7 @@ fun parseMoveSequence(input: String): List<SequenceMove>? {
 
     val result = mutableListOf<SequenceMove>()
 
-    for (token in input.trim().split(Regex("\\s+"))) {
+    for (token in normalizeMoveNotation(input).split(' ')) {
         when {
             token in moveMap -> {
                 result.add(SequenceMove.FaceTurn(moveMap[token]!!))

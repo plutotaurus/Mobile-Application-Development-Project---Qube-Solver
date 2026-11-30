@@ -8,6 +8,9 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+@Entity(tableName = "trigger_preferences")
+internal data class TriggerPreference(@PrimaryKey val profile: String, val enabled: Boolean)
+
 @Entity(tableName = "users", indices = [Index(value = ["username"], unique = true)])
 internal data class UserEntity(
     @PrimaryKey val userId: String,
