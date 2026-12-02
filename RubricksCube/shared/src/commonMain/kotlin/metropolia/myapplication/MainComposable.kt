@@ -74,6 +74,7 @@ fun QubeApp(
         }
         composable(AppScreen.Camera.name) {
             CameraScreen(
+                viewModel = viewModel,
                 onNavigateBack = { navcontroller.popBackStack() },
                 onConfirm = { sides ->
                     viewModel.updateCubeState(cubeFromCapturedSides(sides))
