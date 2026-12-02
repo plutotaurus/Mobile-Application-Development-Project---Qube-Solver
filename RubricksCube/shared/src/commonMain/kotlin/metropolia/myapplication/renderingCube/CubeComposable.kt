@@ -136,7 +136,6 @@ fun CubeRendering(cube: Cube, onCubeChange: (Cube) -> Unit) {
                         size.width,
                         size.height
                     )
-
                     for ((points, _, _, color) in faces) {
 
                         val path = Path().apply {
