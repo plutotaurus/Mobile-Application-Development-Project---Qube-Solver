@@ -73,7 +73,6 @@ fun MainMenuScreen(
                 }
             }
         }
-
         MainNavButtons(
             onNavigateToCamera = onNavigateToCamera,
             onNavigateToTimer = onNavigateToTimer,
