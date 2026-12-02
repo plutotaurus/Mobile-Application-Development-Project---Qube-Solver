@@ -138,10 +138,10 @@ fun AlgorithmsScreen(
         ) {
             QubeScreenTitle("Algorithms")
 
-            AlgorithmSearchField(
+            /*AlgorithmSearchField(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
-            )
+            )*/
 
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
