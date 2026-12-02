@@ -49,6 +49,7 @@ fun MainMenuScreen(
     onNavigateToRacing: () -> Unit,
     onNavigateToProfile: () -> Unit,
     username: String?,
+    onPreviewSolve: (() -> Unit)? = null,
 ) {
     Column(
         modifier = Modifier
@@ -80,6 +81,10 @@ fun MainMenuScreen(
             onNavigateToAlgorithms = onNavigateToAlgorithms,
             onNavigateToRacing = onNavigateToRacing
         )
+
+        if (onPreviewSolve != null) {
+            QubeButton("Test solve animation", onPreviewSolve, style = QubeButtonStyle.Tonal)
+        }
 
         val editor = remember { CubeEditorState(Cube.solved())  }
         CubeRendering(cube = editor.getCubeState(), onCubeChange = editor::setCubeState)
