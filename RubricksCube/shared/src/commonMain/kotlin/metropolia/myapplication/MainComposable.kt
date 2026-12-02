@@ -6,11 +6,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import metropolia.myapplication.camera.CameraScreen
+import metropolia.myapplication.data.Cube
 import metropolia.myapplication.profile.ProfileScreen
 import org.jetbrains.compose.resources.StringResource
 import rubrickscube.shared.generated.resources.Res
@@ -39,7 +44,8 @@ enum class AppScreen(val title: StringResource) {
 @Composable
 @Preview
 fun QubeApp(
-    navcontroller: NavHostController = rememberNavController()
+    navcontroller: NavHostController = rememberNavController(),
+    viewModel: CubeViewModel = viewModel { CubeViewModel() }
 ) {
     var isLoggedIn by remember { mutableStateOf(false) }
     var username by remember { mutableStateOf("Guest") }
@@ -61,8 +67,9 @@ fun QubeApp(
         }
         composable(AppScreen.Camera.name) {
             CameraScreen(
+                viewModel = viewModel,
                 onNavigateBack = { navcontroller.popBackStack() },
-                onSidesCaptured = {navcontroller.navigate(AppScreen.ColorPicker.name, )}
+                onSidesCaptured = {navcontroller.navigate(AppScreen.ColorPicker.name, )},
             )
         }
         composable(AppScreen.Algorithms.name){
@@ -104,4 +111,12 @@ fun QubeApp(
         }
     }
 
+}
+
+class CubeViewModel: ViewModel() {
+    private val _cubeState = MutableStateFlow(Cube.solved())
+
+    fun updateCubeState(newState: Cube) {
+        _cubeState.value = newState
+    }
 }
