@@ -14,6 +14,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import metropolia.myapplication.solveanimation.showSolvePreview
+import metropolia.myapplication.solveanimation.SolveAnimationScreen
+import metropolia.myapplication.solveanimation.cubeFromCapturedSides
 import metropolia.myapplication.camera.CameraScreen
 import metropolia.myapplication.data.Cube
 import metropolia.myapplication.profile.ProfileScreen
@@ -62,7 +67,11 @@ fun QubeApp(
                 onNavigateToTimer = { navcontroller.navigate(AppScreen.Timer.name) },
                 onNavigateToRacing = { navcontroller.navigate(AppScreen.Racing.name) },
                 onNavigateToProfile = { navcontroller.navigate(AppScreen.Profile.name) },
-                username = username
+                username = username,
+                onPreviewSolve = if (showSolvePreview()) ({
+                    viewModel.updateCubeState(Cube.solved().applyMoves("R U F2 D2 L2 B2 R' F2 D2 L2 B"))
+                    navcontroller.navigate("SolveAnimation")
+                }) else null,
             )
         }
         composable(AppScreen.Camera.name) {
@@ -71,6 +80,9 @@ fun QubeApp(
                 onNavigateBack = { navcontroller.popBackStack() },
                 onSidesCaptured = {navcontroller.navigate(AppScreen.ColorPicker.name, )},
             )
+        }
+        composable("SolveAnimation") {
+            SolveAnimationScreen(viewModel, onBack = { navcontroller.popBackStack() })
         }
         composable(AppScreen.Algorithms.name){
             AlgorithmsScreen(
@@ -115,6 +127,8 @@ fun QubeApp(
 
 class CubeViewModel: ViewModel() {
     private val _cubeState = MutableStateFlow(Cube.solved())
+
+    val cubeState = _cubeState.asStateFlow()
 
     fun updateCubeState(newState: Cube) {
         _cubeState.value = newState
