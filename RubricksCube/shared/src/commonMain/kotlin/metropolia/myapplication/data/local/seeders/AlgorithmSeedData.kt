@@ -178,5 +178,9 @@ internal suspend fun AlgorithmDao.seedStarterAlgorithms() {
     for ((versionKey, algorithms) in catalogVersions) {
         importStarterCatalog(versionKey, libraryUser, algorithms)
     }
-    importStarterVariants(LIBRARY_USER_ID, starterVariants)
+
+    importStarterVariants(
+        LIBRARY_USER_ID,
+        starterVariants + additionalStarterVariants
+    )
 }

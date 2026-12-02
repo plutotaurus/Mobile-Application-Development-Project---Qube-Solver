@@ -25,8 +25,18 @@ import metropolia.myapplication.data.Face
 import metropolia.myapplication.ui.QubeButton
 import metropolia.myapplication.ui.QubeButtonStyle
 
+class CubeEditorState(initialCube: Cube) {
+    private val current = mutableStateOf(initialCube)
+
+    fun getCubeState(): Cube = current.value
+
+    fun setCubeState(cube: Cube) {
+        current.value = cube
+    }
+}
+
 @Composable
-fun CubeRendering() {
+fun CubeRendering(cube: Cube, onCubeChange: (Cube) -> Unit) {
 
     val selectedPosition = remember {
         mutableStateOf<Vector3i?>(null)
@@ -38,10 +48,6 @@ fun CubeRendering() {
 
     val showColorMenu = remember {
         mutableStateOf(false)
-    }
-
-    val cubeState = remember {
-        mutableStateOf(Cube.solved())
     }
 
     val yawState = remember {
@@ -77,12 +83,12 @@ fun CubeRendering() {
                         .pointerInput(
                             yawState.floatValue,
                             pitchState.floatValue,
-                            cubeState.value
+                            cube
                         ) {
                             detectTapGestures { tapOffset ->
 
                                 val faces = renderCube(
-                                    cubeState.value,
+                                    cube,
                                     Camera(
                                         yaw = yawState.floatValue,
                                         pitch = pitchState.floatValue
@@ -125,12 +131,11 @@ fun CubeRendering() {
                 ) {
 
                     val faces = renderCube(
-                        cubeState.value,
+                        cube,
                         camera,
                         size.width,
                         size.height
                     )
-
                     for ((points, _, _, color) in faces) {
 
                         val path = Path().apply {
@@ -166,13 +171,12 @@ fun CubeRendering() {
                 CubeColorMenu(
                     visible = showColorMenu.value,
                     onColorSelected = { color ->
-                        changeColor(
-                            color,
-                            selectedPosition,
-                            selectedFace,
-                            showColorMenu,
-                            cubeState
-                        )
+                        val position = selectedPosition.value
+                        val face = selectedFace.value
+                        if (position != null && face != null) {
+                            onCubeChange(cube.withStickerColor(position, face, color))
+                        }
+                        showColorMenu.value = false
                     }
                 )
 
@@ -180,7 +184,8 @@ fun CubeRendering() {
                     label = "Reset cube",
                     style = QubeButtonStyle.Outlined,
                     onClick = {
-                        cubeState.value = Cube.solved()
+                        onCubeChange(Cube.solved())
+                        showColorMenu.value = false
                         yawState.floatValue = 0.65f
                         pitchState.floatValue = 0.5708f
                     },

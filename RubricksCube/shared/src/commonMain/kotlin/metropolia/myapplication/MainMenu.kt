@@ -10,6 +10,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import metropolia.myapplication.renderingCube.CubeEditorState
+import androidx.compose.runtime.remember
+import metropolia.myapplication.data.Cube
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -70,7 +73,6 @@ fun MainMenuScreen(
                 }
             }
         }
-
         MainNavButtons(
             onNavigateToCamera = onNavigateToCamera,
             onNavigateToTimer = onNavigateToTimer,
@@ -79,6 +81,7 @@ fun MainMenuScreen(
             onNavigateToRacing = onNavigateToRacing
         )
 
-        CubeRendering()
+        val editor = remember { CubeEditorState(Cube.solved())  }
+        CubeRendering(cube = editor.getCubeState(), onCubeChange = editor::setCubeState)
     }
 }

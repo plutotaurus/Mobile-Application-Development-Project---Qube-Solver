@@ -24,6 +24,19 @@ internal data class ProfileStats(
 
 @Dao
 internal abstract class UserDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM trigger_preferences WHERE profile = :profile AND enabled = 1)")
+    abstract fun observeTriggers(profile: String): Flow<Boolean>
+
+    @Upsert
+    abstract suspend fun saveTriggers(preference: TriggerPreference)
+
+    @Transaction
+    open suspend fun saveProfileAndTriggers(id: String, method: String?, brand: String?, email: String?, preference: TriggerPreference) {
+        check(updateProfile(id, method, brand, email) == 1)
+        saveTriggers(preference)
+    }
+
+
     @Query("""
         SELECT u.solvingMethod, u.cubeBrand,
             (SELECT MIN(timeMs) FROM solve_times
@@ -87,7 +100,9 @@ internal abstract class AlgorithmDao {
         LEFT JOIN algorithm_favourites USING (algorithmId)
         LEFT JOIN algorithm_progress ON algorithm_progress.algorithmId = algorithms.algorithmId
             AND algorithm_progress.profile = :profile
-        ORDER BY algorithms.type, algorithms.algorithmId
+        ORDER BY algorithms.type,
+                 CASE WHEN algorithms.type = 'OLL' THEN CAST(algorithms.algorithmId AS INTEGER) END,
+                 algorithms.algorithmId
     """)
     abstract fun observeAll(profile: String = ""): Flow<List<AlgorithmWithFavourite>>
 
@@ -139,6 +154,12 @@ internal abstract class AlgorithmDao {
             }
         }
     }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun addVariant(variant: AlgorithmVariantEntity): Long
+
+    @Query("DELETE FROM algorithm_variants WHERE algorithmId = :algorithmId AND algorithmText = :moves")
+    abstract suspend fun deleteVariant(algorithmId: String, moves: String)
 
     @Query("SELECT algorithmText FROM algorithm_variants WHERE algorithmId = :algorithmId ORDER BY algorithmText")
     abstract fun observeVariants(algorithmId: String): Flow<List<String>>
