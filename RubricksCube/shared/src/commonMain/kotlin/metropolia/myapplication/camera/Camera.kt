@@ -21,7 +21,7 @@ import metropolia.myapplication.ui.QubeScreenTitle
 @Composable
 fun CameraScreen(
     onNavigateBack: () -> Unit,
-    onSidesCaptured: () -> Unit
+    onConfirm: (List<List<Color>>) -> Unit
 ) {
 
     var capturedSides by remember { mutableStateOf<List<List<Color>>>(emptyList()) }
@@ -40,6 +40,7 @@ fun CameraScreen(
                     .weight(1f)
                     .fillMaxWidth()
             )
+            QubeButton("Confirm and solve", onClick = { onConfirm(capturedSides) })
         } else {
             QubeScreenTitle("Camera")
             CubeSideCollecting(
