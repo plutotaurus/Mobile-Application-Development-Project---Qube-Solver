@@ -36,7 +36,11 @@ class CubeEditorState(initialCube: Cube) {
 }
 
 @Composable
-fun CubeRendering(cube: Cube, onCubeChange: (Cube) -> Unit) {
+fun CubeRendering(
+    cube: Cube,
+    onCubeChange: (Cube) -> Unit,
+    modifier: Modifier = Modifier
+) {
 
     val selectedPosition = remember {
         mutableStateOf<Vector3i?>(null)
@@ -66,7 +70,7 @@ fun CubeRendering(cube: Cube, onCubeChange: (Cube) -> Unit) {
     MaterialTheme {
 
         Surface(
-            modifier = Modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize(),
         ) {
 
             Column(

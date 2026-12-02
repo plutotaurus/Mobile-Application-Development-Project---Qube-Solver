@@ -3,7 +3,7 @@ package metropolia.myapplication.camera
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Color
 
-fun getAverageColor(bitmap: ImageBitmap): androidx.compose.ui.graphics.Color {
+fun getAverageColor(bitmap: ImageBitmap): Color {
     val pixels = IntArray(bitmap.width * bitmap.height)
     bitmap.readPixels(
         buffer = pixels,
@@ -34,7 +34,7 @@ fun getAverageColor(bitmap: ImageBitmap): androidx.compose.ui.graphics.Color {
     val avgGreen = (greenSum / pixelCount).toInt()
     val avgBlue = (blueSum / pixelCount).toInt()
 
-    return androidx.compose.ui.graphics.Color(avgRed, avgGreen, avgBlue)
+    return Color(avgRed, avgGreen, avgBlue)
 }
 
 fun getSideColors(bitmap: ImageBitmap): List<Color> {
@@ -53,8 +53,6 @@ fun getSideColors(bitmap: ImageBitmap): List<Color> {
         height = bitmap.height
     )
 
-    val gridArea = ViewFinderArea()
-
     val width = bitmap.width
     val height = bitmap.height
 
@@ -71,14 +69,28 @@ fun getSideColors(bitmap: ImageBitmap): List<Color> {
     // 258
     // 369
 
-    for (x_cubelet in 0..2) {
-        for (y_cubelet in 0..2) {
+    val cubeletWidth = gridWidth / 3
+    val cubeletHeight = gridHeight / 3
+    val horizontalBuffer = (cubeletWidth * 0.20f).toInt()
+    val verticalBuffer = (cubeletHeight * 0.20f).toInt()
+
+    for (xCubelet in 0..2) {
+        for (yCubelet in 0..2) {
             var pixelCount = 0L
             var redSum = 0L
             var greenSum = 0L
             var blueSum = 0L
-            for (x in x_cubelet * (gridWidth / 3) + gridLeft until (x_cubelet + 1) * (gridWidth / 3) + gridLeft step 4) {
-                for (y in y_cubelet * (gridHeight / 3) + gridTop until (y_cubelet + 1) * (gridHeight / 3) + gridTop step 4) {
+
+            val cellLeft = xCubelet * cubeletWidth + gridLeft
+            val cellTop = yCubelet * cubeletHeight + gridTop
+
+            val sampleLeft = cellLeft + horizontalBuffer
+            val sampleTop = cellTop + verticalBuffer
+            val sampleRight = cellLeft + cubeletWidth - horizontalBuffer
+            val sampleBottom = cellTop + cubeletHeight - verticalBuffer
+
+            for (x in sampleLeft until sampleRight step 4) {
+                for (y in sampleTop until sampleBottom step 4) {
                     val pixelColor = pixels[y * width + x]
                     redSum += ((pixelColor ushr 16) and 0xFF).toLong()
                     greenSum += ((pixelColor ushr 8) and 0xFF).toLong()
@@ -86,7 +98,16 @@ fun getSideColors(bitmap: ImageBitmap): List<Color> {
                     pixelCount++
                 }
             }
-            colorsList.add(androidx.compose.ui.graphics.Color((redSum / pixelCount).toInt(), (greenSum / pixelCount).toInt(), (blueSum / pixelCount).toInt()))
+
+            if (pixelCount > 0) {
+                colorsList.add(
+                    Color(
+                        (redSum / pixelCount).toInt(),
+                        (greenSum / pixelCount).toInt(),
+                        (blueSum / pixelCount).toInt()
+                    )
+                )
+            }
         }
     }
 

@@ -4,9 +4,9 @@ import metropolia.myapplication.data.Face
 
 
 data class Vector3i(
-    val x: Int,
-    val y: Int,
-    val z: Int
+    var x: Int,
+    var y: Int,
+    var z: Int
 )
 
 data class Vector3(

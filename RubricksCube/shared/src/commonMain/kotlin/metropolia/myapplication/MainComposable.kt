@@ -14,7 +14,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import metropolia.myapplication.solveanimation.showSolvePreview
 import metropolia.myapplication.solveanimation.SolveAnimationScreen
@@ -79,6 +78,7 @@ fun QubeApp(
                 viewModel = viewModel,
                 onNavigateBack = { navcontroller.popBackStack() },
                 onSidesCaptured = {navcontroller.navigate(AppScreen.ColorPicker.name, )},
+                onNavigateToSolver = { navcontroller.navigate("SolveAnimation") }
             )
         }
         composable("SolveAnimation") {
@@ -132,5 +132,9 @@ class CubeViewModel: ViewModel() {
 
     fun updateCubeState(newState: Cube) {
         _cubeState.value = newState
+    }
+
+    fun getCubeState(): Cube {
+        return _cubeState.value
     }
 }
