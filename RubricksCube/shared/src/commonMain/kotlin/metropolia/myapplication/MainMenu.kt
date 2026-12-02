@@ -81,7 +81,7 @@ fun MainMenuScreen(
             onNavigateToRacing = onNavigateToRacing
         )
 
-        val editor = remember { CubeEditorState(Cube.solved()) }
+        val editor = remember { CubeEditorState(Cube.solved())  }
         CubeRendering(cube = editor.getCubeState(), onCubeChange = editor::setCubeState)
     }
 }

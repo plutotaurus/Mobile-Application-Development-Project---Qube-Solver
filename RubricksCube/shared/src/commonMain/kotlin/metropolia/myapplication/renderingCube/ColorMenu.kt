@@ -28,6 +28,7 @@ internal fun Cube.withStickerColor(position: Vector3i, face: Face, color: CubeCo
         else cubelet
     })
 
+
 fun isPointInsidePolygon(
     point: Offset,
     polygon: List<Offset>
