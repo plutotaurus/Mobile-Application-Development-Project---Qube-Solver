@@ -13,7 +13,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -23,26 +22,12 @@ import metropolia.myapplication.data.Cube
 import metropolia.myapplication.data.CubeColor
 import metropolia.myapplication.data.Face
 
-fun changeColor(color: CubeColor, selectedPosition: MutableState<Vector3i?>, selectedFace: MutableState<Face?>, showColorMenu: MutableState<Boolean>, cubeState: MutableState<Cube>) {
+internal fun Cube.withStickerColor(position: Vector3i, face: Face, color: CubeColor): Cube =
+    copy(cubelets = cubelets.map { cubelet ->
+        if (cubelet.position == position) cubelet.copy(stickers = cubelet.stickers + (face to color))
+        else cubelet
+    })
 
-    val position = selectedPosition.value ?: return
-    val face = selectedFace.value ?: return
-
-    cubeState.value = cubeState.value.copy(
-        cubelets = cubeState.value.cubelets.map { cubelet ->
-
-            if (cubelet.position == position) {
-                cubelet.copy(
-                    stickers = cubelet.stickers + (face to color)
-                )
-            } else {
-                cubelet
-            }
-        }
-    )
-
-    showColorMenu.value = false
-}
 
 fun isPointInsidePolygon(
     point: Offset,
