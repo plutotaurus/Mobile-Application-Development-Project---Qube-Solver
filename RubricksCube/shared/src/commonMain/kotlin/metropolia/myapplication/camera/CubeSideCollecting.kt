@@ -25,12 +25,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import metropolia.myapplication.data.CubeColor
 import metropolia.myapplication.ui.QubeButton
+import kotlin.math.max
 
 
 @Composable
 fun CubeSideCollecting(
     modifier: Modifier,
-    onAllSidesCaptured: (List<List<Color>>) -> Unit
+    onAllSidesCaptured: (List<List<CubeColor>>) -> Unit
 ) {
 
     //sides of the cube
@@ -41,7 +42,7 @@ fun CubeSideCollecting(
     // 147
     // 258
     // 369
-    val sides by remember { mutableStateOf(mutableListOf<List<Color>>()) }
+    val sides by remember { mutableStateOf(mutableListOf<List<CubeColor>>()) }
 
     var captureRequested by remember { mutableStateOf(false) }
 
@@ -156,56 +157,54 @@ fun BoxScope.CubePhotoInstructions(side: Int) {
     )
 }
 
-fun getNextViewFinderColor(face: Int): List<Color> {
+fun getNextViewFinderColor(face: Int): List<CubeColor> {
     return when (face) {
-        1 -> listOf(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, Color.White, Color.Transparent)
-        2 -> listOf(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, Color.Green, Color.Transparent)
-        3 -> listOf(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, Color.Red, Color.Transparent)
-        4 -> listOf(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, Color.Yellow, Color.Transparent)
-        5 -> listOf(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, Color.Blue, Color.Transparent)
-        6 -> listOf(Color.Transparent, Color.Transparent, Color.Transparent, Color.Transparent, Color(0xFFFF8000), Color.Transparent)
+        1 -> listOf(CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.WHITE, CubeColor.TRANSPARENT)
+        2 -> listOf(CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.GREEN, CubeColor.TRANSPARENT)
+        3 -> listOf(CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.RED, CubeColor.TRANSPARENT)
+        4 -> listOf(CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.YELLOW, CubeColor.TRANSPARENT)
+        5 -> listOf(CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.BLUE, CubeColor.TRANSPARENT)
+        6 -> listOf(CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.TRANSPARENT, CubeColor.ORANGE, CubeColor.TRANSPARENT)
         else -> emptyList()
     }
 }
 
-fun matchToCubeColors(colors: List<Color>): List<Color> {
+fun matchToCubeColors(colors: List<Color>): List<CubeColor> {
+    val nonUiColors = CubeColor.entries.filter { it != CubeColor.TRANSPARENT }
+    val nonWhiteNonUiColors = nonUiColors.filter { it != CubeColor.WHITE }
 
-    return colors.map { color ->
-        return colors.map { sampledColor ->
-            val red = sampledColor.red
-            val green = sampledColor.green
-            val blue = sampledColor.blue
+    return colors.map { sampledColor ->
+        val red = sampledColor.red
+        val green = sampledColor.green
+        val blue = sampledColor.blue
 
-            val brightestChannel = maxOf(red, green, blue)
-            val darkestChannel = minOf(red, green, blue)
-            val averageBrightness = (red + green + blue) / 3f
+        val brightestChannel = maxOf(red, green, blue)
+        val darkestChannel = minOf(red, green, blue)
+        val averageBrightness = (red + green + blue) / 3f
+        val channelRange = brightestChannel - darkestChannel
+        val colorSaturation = if (brightestChannel > 0f) channelRange / brightestChannel else 0f
 
-            val channelRange = brightestChannel - darkestChannel
-            val colorSaturation = if (brightestChannel > 0f) {
-                channelRange / brightestChannel
-            } else {
-                0f
-            }
+        val looksWhite = averageBrightness >= 0.55f && colorSaturation <= 0.30f
+        if (looksWhite) {
+            CubeColor.WHITE
+        } else {
+            val hue = when {
+                channelRange == 0f -> 0f
+                brightestChannel == red -> 60f * (((green - blue) / channelRange) % 6f)
+                brightestChannel == green -> 60f * (((blue - red) / channelRange) + 2f)
+                else -> 60f * (((red - green) / channelRange) + 4f)
+            }.let { if (it < 0f) it + 360f else it }
 
-            val looksWhite = averageBrightness >= 0.55f && colorSaturation <= 0.30f
-
-            if (looksWhite) {
-                CubeColor.WHITE.color
-            } else {
-                val nonWhiteCubeColors = CubeColor.entries.filterNot { cubeColor ->
-                    cubeColor == CubeColor.WHITE
-                }
-
-                val closestCubeColor = nonWhiteCubeColors.minBy { cubeColor ->
-                    val redDifference = abs(cubeColor.color.red - red)
-                    val greenDifference = abs(cubeColor.color.green - green)
-                    val blueDifference = abs(cubeColor.color.blue - blue)
-
-                    redDifference + greenDifference + blueDifference
-                }
-
-                closestCubeColor.color
+            // Saturated, non-white warm colors
+            when {
+                colorSaturation < 0.20f -> CubeColor.WHITE
+                hue in 35f..70f -> CubeColor.YELLOW
+                hue in 12f..35f -> CubeColor.ORANGE
+                hue >= 315f || hue < 12f -> CubeColor.RED
+                hue in 75f..165f -> CubeColor.GREEN
+                hue in 165f..270f -> CubeColor.BLUE
+                else -> CubeColor.RED
             }
         }
     }
-    }
+}

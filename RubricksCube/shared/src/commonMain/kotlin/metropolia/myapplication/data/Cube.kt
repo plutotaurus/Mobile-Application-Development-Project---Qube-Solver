@@ -10,7 +10,8 @@ enum class CubeColor(val color: Color) {
     RED (Color(0xFFE53935)),
     ORANGE (Color(0xFFFF8F00)),
     BLUE (Color(0xFF303F9F)),
-    GREEN(Color(0xFF2E9D50))
+    GREEN(Color(0xFF2E9D50)),
+    TRANSPARENT (Color.Transparent)
 }
 
 

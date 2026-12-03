@@ -9,10 +9,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import metropolia.myapplication.data.CubeColor
 
 @Composable
 fun DrawCubeViewFinder(
-    colors: List<Color>
+    colors: List<CubeColor>
 ) {
 
     Box(
@@ -76,7 +77,7 @@ fun DrawCubeViewFinder(
                     if (colorIndex < colors.size) {
                         val cubeletColor = colors[colorIndex]
                         drawRect(
-                            color = cubeletColor,
+                            color = cubeletColor.color,
                             topLeft = androidx.compose.ui.geometry.Offset(
                                 x = gridWidth / 3 * x + linewidth + gridLeft,
                                 y = gridHeight / 3 * y + linewidth + gridTop

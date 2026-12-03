@@ -79,7 +79,9 @@ fun CubeColorMenu(
             style = MaterialTheme.typography.titleMedium
         )
 
-        CubeColor.entries.chunked(3).forEach { rowColors ->
+        val selectableColors = CubeColor.entries.filter { it != CubeColor.TRANSPARENT }
+
+        selectableColors.chunked(3).forEach { rowColors ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
