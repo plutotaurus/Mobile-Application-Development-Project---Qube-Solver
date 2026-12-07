@@ -83,6 +83,16 @@ internal abstract class UserDao {
             save(user)
         }
     }
+
+    @Transaction
+    open suspend fun changePassword(user: String, password: String, newPassword: String): Boolean {
+        val userEntity = findByUsername(user)
+        if (userEntity != null && PasswordHasher.verifyPassword(password, userEntity.passwordHash)) {
+            save(userEntity.copy(passwordHash = PasswordHasher.hashPassword(newPassword)))
+            return true
+        }
+        return false
+    }
 }
 
 @Dao
