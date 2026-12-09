@@ -1,4 +1,4 @@
-package metropolia.myapplication
+package metropolia.myapplication.algorithms
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

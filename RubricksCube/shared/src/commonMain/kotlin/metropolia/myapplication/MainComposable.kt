@@ -14,11 +14,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import metropolia.myapplication.solveanimation.showSolvePreview
+import metropolia.myapplication.algorithms.AlgorithmsScreen
 import metropolia.myapplication.solveanimation.SolveAnimationScreen
 import metropolia.myapplication.camera.CameraScreen
 import metropolia.myapplication.data.Cube
+import metropolia.myapplication.profile.BadgesScreen
 import metropolia.myapplication.profile.ProfileScreen
+import metropolia.myapplication.timer.TimerScreen
 import org.jetbrains.compose.resources.StringResource
 import rubrickscube.shared.generated.resources.Res
 import rubrickscube.shared.generated.resources.algorithms
@@ -78,12 +80,12 @@ fun QubeApp(
         composable(AppScreen.Algorithms.name){
             AlgorithmsScreen(
                 profile = if (isLoggedIn) "user:$username" else "guest",
-                onNavigateBack = {navcontroller.popBackStack()}
+                onNavigateBack = { navcontroller.popBackStack() }
             )
         }
         composable(AppScreen.Timer.name){
-            TimerScreen (
-                onNavigateBack = {navcontroller.popBackStack()}
+            TimerScreen(
+                onNavigateBack = { navcontroller.popBackStack() }
             )
         }
         composable(AppScreen.Profile.name){

@@ -34,9 +34,7 @@ internal fun AnimatedCubeCanvas(
             wholeCube,
         )
 
-        for (face in faces) {
-            val points = face.points
-            val color = face.color
+        for ((points, _, _, color, _, arrow) in faces) {
             val path = Path().apply {
                 moveTo(points[0].x, points[0].y)
 
@@ -55,7 +53,7 @@ internal fun AnimatedCubeCanvas(
                 style = Stroke(width = 2f)
             )
             val ink = if (color.color.luminance() > 0.18f) Color.Black else Color.White
-            face.arrow.zipWithNext { a, b ->
+            arrow.zipWithNext { a, b ->
                 drawLine(ink, a, b, 2.dp.toPx(), cap = StrokeCap.Round)
             }
         }

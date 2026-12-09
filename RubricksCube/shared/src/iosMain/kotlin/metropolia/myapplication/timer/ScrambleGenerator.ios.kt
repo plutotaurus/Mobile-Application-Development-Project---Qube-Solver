@@ -8,7 +8,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import platform.JavaScriptCore.JSContext
 import rubrickscube.shared.generated.resources.Res
-import kotlin.coroutines.coroutineContext
 
 private val scrambleMutex = Mutex()
 private var scrambleEngine: IosScrambleEngine? = null

@@ -1,4 +1,4 @@
-package metropolia.myapplication
+package metropolia.myapplication.algorithms
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
@@ -8,11 +8,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -32,7 +27,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.dialog
@@ -254,7 +248,10 @@ fun AlgorithmsScreen(
                                 }
                             },
                             algorithmName = row.algorithm.algorithmId,
-                            algorithm = remember(moves, showTriggers) { if (showTriggers) groupAlgorithmTriggers(moves) else moves },
+                            algorithm = remember(
+                                moves,
+                                showTriggers
+                            ) { if (showTriggers) groupAlgorithmTriggers(moves) else moves },
                             cube = startingCube,
                             onAlgorithmClick = { selectedAlgorithmId = row.algorithm.algorithmId },
                             onImageClick = {
@@ -322,66 +319,6 @@ fun AlgorithmsScreen(
                 onDismiss = { selectedAlgorithmId = null }
             )
         }
-    }
-}
-
-@Composable
-private fun AlgorithmSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-) {
-    val focusManager = LocalFocusManager.current
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
-        Row(
-            modifier = Modifier.height(56.dp).padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            AlgorithmSearchGlyph()
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                decorationBox = { innerTextField ->
-                    Box {
-                        if (query.isEmpty()) {
-                            Text("Search algorithms", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        innerTextField()
-                    }
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun AlgorithmSearchGlyph() {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Canvas(Modifier.size(24.dp)) {
-        val stroke = 2.dp.toPx()
-        drawCircle(
-            color = color,
-            radius = size.minDimension * 0.29f,
-            center = Offset(size.width * 0.42f, size.height * 0.42f),
-            style = Stroke(width = stroke),
-        )
-        drawLine(
-            color = color,
-            start = Offset(size.width * 0.63f, size.height * 0.63f),
-            end = Offset(size.width * 0.88f, size.height * 0.88f),
-            strokeWidth = stroke,
-            cap = StrokeCap.Round,
-        )
     }
 }
 
@@ -571,7 +508,9 @@ private fun AlgorithmVariantOption(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        val displayMoves = remember(moves, showTriggers) { if (showTriggers) groupAlgorithmTriggers(moves) else moves }
+        val displayMoves = remember(moves, showTriggers) { if (showTriggers) groupAlgorithmTriggers(
+            moves
+        ) else moves }
         Text(displayMoves, modifier = Modifier.weight(1f))
         IconButton(
             onClick = onFavourite,
@@ -610,12 +549,11 @@ fun invertAlgorithm(algorithm: String): String {
         .split(' ')
         .filter { it.isNotEmpty() }
         .reversed()
-        .map { move ->
+        .joinToString(" ") { move ->
             when {
                 move.endsWith("2") -> move
                 move.endsWith("'") -> move.dropLast(1)
                 else -> "$move'"
             }
         }
-        .joinToString(" ")
 }

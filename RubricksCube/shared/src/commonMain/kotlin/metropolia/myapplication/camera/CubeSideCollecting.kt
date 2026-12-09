@@ -19,13 +19,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import metropolia.myapplication.data.CubeColor
 import metropolia.myapplication.ui.QubeButton
-import kotlin.math.max
 
 
 @Composable
@@ -170,8 +168,7 @@ fun getNextViewFinderColor(face: Int): List<CubeColor> {
 }
 
 fun matchToCubeColors(colors: List<Color>): List<CubeColor> {
-    val nonUiColors = CubeColor.entries.filter { it != CubeColor.TRANSPARENT }
-    val nonWhiteNonUiColors = nonUiColors.filter { it != CubeColor.WHITE }
+
 
     return colors.map { sampledColor ->
         val red = sampledColor.red
@@ -200,7 +197,7 @@ fun matchToCubeColors(colors: List<Color>): List<CubeColor> {
                 colorSaturation < 0.20f -> CubeColor.WHITE
                 hue in 35f..70f -> CubeColor.YELLOW
                 hue in 12f..35f -> CubeColor.ORANGE
-                hue >= 315f || hue < 12f -> CubeColor.RED
+                hue !in 12f..<315f -> CubeColor.RED
                 hue in 75f..165f -> CubeColor.GREEN
                 hue in 165f..270f -> CubeColor.BLUE
                 else -> CubeColor.RED

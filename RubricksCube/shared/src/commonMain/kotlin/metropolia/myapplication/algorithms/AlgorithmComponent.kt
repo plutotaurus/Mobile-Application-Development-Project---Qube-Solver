@@ -1,4 +1,4 @@
-package metropolia.myapplication
+package metropolia.myapplication.algorithms
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,16 +11,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import metropolia.myapplication.CubeThumbnail
 import metropolia.myapplication.data.Cube
 import metropolia.myapplication.ui.QubeTheme
 
 @Composable
 fun AlgorithmComponent(
+    modifier: Modifier = Modifier,
     algorithmName: String,
     algorithm: String,
     cube: Cube?,
     onImageClick: () -> Unit = {},
-    modifier: Modifier = Modifier,
     onAlgorithmClick: (() -> Unit)? = null,
     statusChip: @Composable () -> Unit = {},
 ) {

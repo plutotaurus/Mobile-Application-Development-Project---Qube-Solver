@@ -12,8 +12,6 @@ import kotlinx.coroutines.withContext
 import metropolia.myapplication.data.local.QubeDatabase
 import metropolia.myapplication.data.local.SolveTimeEntity
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 internal class SolveStorage(
@@ -31,7 +29,6 @@ internal class SolveStorage(
         })
     }
 
-    @OptIn(ExperimentalTime::class)
     fun completedSolve(solve: Solve): SolveTimeEntity =
         solve.toEntity(dateRecorded = Clock.System.now().toEpochMilliseconds())
 
@@ -52,7 +49,6 @@ internal class SolveStorage(
         }
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     private fun Solve.toEntity(dateRecorded: Long?) = SolveTimeEntity(
         solveId = Uuid.random().toString(),
         userId = null,

@@ -51,7 +51,7 @@ fun CameraScreen(
                 try {
                     validateCube(viewModel.getCubeState())
                     cubeValid = true
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     cubeValid = false
                 }
             }
@@ -66,7 +66,7 @@ fun CameraScreen(
                     try {
                         validateCube(viewModel.getCubeState())
                         cubeValid = true
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         cubeValid = false
                     }
                 },
@@ -194,7 +194,7 @@ fun cubeFromSides(sideColors: List<List<CubeColor>>): Cube {
         Cubelet(position, stickers)
     }
 
-    val newCube: Cube = Cube(
+    val newCube = Cube(
         cubelets = cubelets
     )
     return newCube

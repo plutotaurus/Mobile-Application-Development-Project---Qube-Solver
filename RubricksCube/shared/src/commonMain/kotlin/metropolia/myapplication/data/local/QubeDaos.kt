@@ -1,6 +1,6 @@
 package metropolia.myapplication.data.local
 
-import metropolia.myapplication.AlgorithmStatus
+import metropolia.myapplication.algorithms.AlgorithmStatus
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -184,8 +184,8 @@ internal abstract class AlgorithmDao {
     @Transaction
     open suspend fun importStarterVariants(ownerId: String, variants: List<AlgorithmVariantEntity>) {
         if (markCatalogImported(HistoryImportEntity("algorithm_variants_v1")) != -1L) {
-            for (variant in variants) {
-                insertStarterVariant(variant.algorithmId, ownerId, variant.algorithmText)
+            for ((algorithmId, algorithmText) in variants) {
+                insertStarterVariant(algorithmId, ownerId, algorithmText)
             }
         }
     }

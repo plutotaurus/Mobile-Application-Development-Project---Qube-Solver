@@ -4,7 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.onStart
-import metropolia.myapplication.rememberLegacyProgress
+import metropolia.myapplication.algorithms.rememberLegacyProgress
 import metropolia.myapplication.data.local.seeders.seedStarterAlgorithms
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -32,9 +32,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import metropolia.myapplication.Badge
-import metropolia.myapplication.BadgeGrid
-import metropolia.myapplication.BadgeRarity
 import metropolia.myapplication.ui.QubeButton
 import metropolia.myapplication.ui.QubeTheme
 import rubrickscube.shared.generated.resources.Res
@@ -71,7 +68,8 @@ fun ProfileScreen(
     val database = rememberQubeDatabase()
     val account = username.takeIf { isLoggedIn }
     if (editRequested && account != null) {
-        key(account) { EditProfileDialog(database.users(), account, { editRequested = false })
+        key(account) { EditProfileDialog(database.users(), account){ editRequested = false }
+
         }
     }
     val progressKey = account?.let { "user:$it" } ?: "guest"
@@ -342,20 +340,20 @@ private fun LearningProgressChart(learning: Int, learned: Int, total: Int) {
         if (total > 0) {
             Canvas(Modifier.size(144.dp).align(Alignment.CenterHorizontally)) {
                 var start = -90f
-                for (slice in slices) {
-                    val sweep = 360f * slice.count / total
-                    if (slice.count > 0) drawArc(slice.color, start, sweep, useCenter = true)
+                for ((_, count, color) in slices) {
+                    val sweep = 360f * count / total
+                    if (count > 0) drawArc(color, start, sweep, useCenter = true)
                     start += sweep
                 }
             }
         } else {
             Text("No algorithms yet")
         }
-        for (slice in slices) {
-            val percent = if (total == 0) 0 else (100.0 * slice.count / total).roundToInt()
+        for ((label, count, color) in slices) {
+            val percent = if (total == 0) 0 else (100.0 * count / total).roundToInt()
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(12.dp).background(slice.color, CircleShape))
-                Text("${slice.label}: ${slice.count} ($percent%)", style = MaterialTheme.typography.bodyMedium)
+                Box(Modifier.size(12.dp).background(color, CircleShape))
+                Text("$label: $count ($percent%)", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

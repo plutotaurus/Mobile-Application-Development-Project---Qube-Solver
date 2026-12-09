@@ -1,6 +1,6 @@
 package metropolia.myapplication.data.local
 
-import metropolia.myapplication.AlgorithmStatus
+import metropolia.myapplication.algorithms.AlgorithmStatus
 
 import androidx.room.Embedded
 import androidx.room.Entity
