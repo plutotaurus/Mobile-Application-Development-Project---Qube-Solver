@@ -128,6 +128,17 @@ fun TimerScreen(onNavigateBack: () -> Unit) {
     })
     val onRelease by rememberUpdatedState<() -> Unit>({ timer = timer.release(now()) })
     val onCancel by rememberUpdatedState<() -> Unit>({ timer = timer.cancel() })
+    val onDnf by rememberUpdatedState<() -> Unit>({
+        if (timer.phase == TimerPhase.RUNNING) {
+            timer = timer.copy(phase = TimerPhase.IDLE, elapsedMillis = 0)
+            val completed = Solve(-1L, requireNotNull(scramble))
+            val record = storage.completedSolve(completed)
+            pendingSolve = record
+            savePendingSolve(record)
+            loading = true
+            scrambleRequest++
+        }
+    })
 
     val active = timer.phase != TimerPhase.IDLE
     KeepTimerScreenAwake(enabled = active)
@@ -221,7 +232,12 @@ fun TimerScreen(onNavigateBack: () -> Unit) {
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxSize().padding(16.dp)
+                ) {
+                    Spacer(Modifier.weight(1f))
                     Text(
                         formatSolveTime(timer.elapsedMillis),
                         fontSize = if (timer.elapsedMillis < 60000) 64.sp else 48.sp,
@@ -230,7 +246,16 @@ fun TimerScreen(onNavigateBack: () -> Unit) {
                         color = timerColor,
                         maxLines = 1
                     )
-                    Text(instruction, color = timerColor, textAlign = TextAlign.Center, modifier = Modifier.padding(12.dp))
+                    Text(instruction, color = timerColor, textAlign = TextAlign.Center, modifier = Modifier.padding(8.dp))
+                    Spacer(Modifier.weight(1f))
+                    if (timer.phase == TimerPhase.RUNNING) {
+                        OutlinedButton(
+                            onClick = onDnf,
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        ) {
+                            Text("DNF")
+                        }
+                    }
                 }
             }
 

@@ -44,11 +44,17 @@ fun solveAverage(solves: List<Solve>, count: Int): Long? {
     require(count >= 3)
     if (solves.size < count) return null
     val trim = (count + 19) / 20
-    val kept = solves.takeLast(count).map { it.durationMillis }.sorted().drop(trim).dropLast(trim)
+    val kept = solves.takeLast(count)
+        .map { if (it.durationMillis < 0) Long.MAX_VALUE else it.durationMillis }
+        .sorted()
+        .drop(trim)
+        .dropLast(trim)
+    if (kept.any { it == Long.MAX_VALUE }) return -1L
     return (kept.average() / 10).roundToLong() * 10
 }
 
 fun formatSolveTime(millis: Long): String {
+    if (millis < 0) return "DNF"
     val centiseconds = millis.coerceAtLeast(0) / 10
     val seconds = centiseconds / 100
     val fraction = (centiseconds % 100).toString().padStart(2, '0')
