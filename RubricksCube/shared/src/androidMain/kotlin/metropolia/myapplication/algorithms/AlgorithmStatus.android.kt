@@ -1,10 +1,9 @@
-package metropolia.myapplication
+package metropolia.myapplication.algorithms
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
-import metropolia.myapplication.algorithms.AlgorithmStatus
 
 @Composable
 internal actual fun rememberLegacyProgress(profile: String): Map<String, AlgorithmStatus> {
