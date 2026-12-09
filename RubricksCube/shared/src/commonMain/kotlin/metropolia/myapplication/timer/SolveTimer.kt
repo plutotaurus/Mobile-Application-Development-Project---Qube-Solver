@@ -39,7 +39,12 @@ data class SolveTimer(
 
 data class Solve(val durationMillis: Long, val scramble: String)
 
-/** Rolling trimmed average: remove ceil(5%) from each end of the latest window. */
+/** Rolling trimmed average: remove ceil(5%) from each end of the latest window.
+ * WCA rules for DNF:
+ * - DNF (-1L) is treated as the worst/slowest time (Long.MAX_VALUE).
+ * - Up to `trim` DNFs can be dropped as slowest times.
+ * - If more DNFs remain in the kept window, the average is DNF (-1L).
+ */
 fun solveAverage(solves: List<Solve>, count: Int): Long? {
     require(count >= 3)
     if (solves.size < count) return null
