@@ -62,10 +62,31 @@ class SolveTimerTest {
     }
 
     @Test
+    fun dnfTimeFormatting() {
+        assertEquals("DNF", formatSolveTime(-1))
+    }
+
+    @Test
+    fun solveAverageWithDnf() {
+        // 1 DNF in ao5 is treated as slowest (Long.MAX_VALUE), dropped by trim, remaining 3 are averaged
+        // Solves: 1000, 2000, 3000, 4000, DNF (-1L) -> drop fastest (1000) and slowest (DNF), average (2000, 3000, 4000) = 3000L
+        assertEquals(3000L, solveAverage(listOf(Solve(1000, ""), Solve(2000, ""), Solve(3000, ""), Solve(4000, ""), Solve(-1L, "")), 5))
+
+        // 2 DNFs in ao5 cannot be fully dropped by trim (trim = 1), so average is DNF (-1L)
+        assertEquals(-1L, solveAverage(listOf(Solve(1000, ""), Solve(2000, ""), Solve(3000, ""), Solve(-1L, ""), Solve(-1L, "")), 5))
+    }
+
+    @Test
     fun historyRoundTripsAndSkipsDamagedRecords() {
         val solves = listOf(Solve(12000, "R U2 F'"), Solve(63010, "D B2"))
         assertEquals(solves, decodeSolves(encodeSolves(solves)))
         assertEquals(emptyList(), decodeSolves(""))
-        assertEquals(solves, decodeSolves("broken\n-1|R\n" + encodeSolves(solves)))
+        assertEquals(solves, decodeSolves("broken\n-2|R\n" + encodeSolves(solves)))
+    }
+
+    @Test
+    fun historyRoundTripsWithDnfRecords() {
+        val solves = listOf(Solve(12000, "R U2 F'"), Solve(-1L, "D B2"))
+        assertEquals(solves, decodeSolves(encodeSolves(solves)))
     }
 }

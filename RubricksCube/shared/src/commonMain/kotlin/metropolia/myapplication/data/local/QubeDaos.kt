@@ -40,7 +40,7 @@ internal abstract class UserDao {
     @Query("""
         SELECT u.solvingMethod, u.cubeBrand,
             (SELECT MIN(timeMs) FROM solve_times
-             WHERE userId IS u.userId AND cubeType = '3x3') AS bestTime,
+             WHERE userId IS u.userId AND cubeType = '3x3' AND timeMs >= 0) AS bestTime,
             (SELECT COUNT(*) FROM algorithms) AS algorithmCount,
             (SELECT COUNT(*) FROM algorithm_progress WHERE profile = :profile AND status = 'Learning') AS learning,
             (SELECT COUNT(*) FROM algorithm_progress WHERE profile = :profile AND status = 'Learned') AS learned,
