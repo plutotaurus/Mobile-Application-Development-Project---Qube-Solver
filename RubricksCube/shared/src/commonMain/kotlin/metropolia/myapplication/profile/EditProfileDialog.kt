@@ -28,6 +28,8 @@ internal fun EditProfileDialog(dao: UserDao, username: String, onClose: () -> Un
     var showTriggers by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
 
+    var passWordChangeRequested by remember { mutableStateOf(false) }
+
     LaunchedEffect(dao, username) {
         try {
             val user = requireNotNull(dao.findByUsername(username))
@@ -43,50 +45,80 @@ internal fun EditProfileDialog(dao: UserDao, username: String, onClose: () -> Un
         }
     }
 
-    AlertDialog(
-        onDismissRequest = { if (!saving) onClose() },
-        title = { Text("Edit Profile") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(username, style = MaterialTheme.typography.titleMedium)
-                if (userId != null) {
-                    OutlinedTextField(method, { method = it }, enabled = !saving,
-                        singleLine = true, label = { Text("Solving method") })
-                    OutlinedTextField(brand, { brand = it }, enabled = !saving,
-                        singleLine = true, label = { Text("Cube brand") })
-                    OutlinedTextField(email, { email = it }, enabled = !saving,
-                        singleLine = true, label = { Text("Email") })
-                    ListItem(
-                        headlineContent = { Text("Show triggers") },
-                        trailingContent = { Switch(checked = showTriggers, onCheckedChange = { showTriggers = it },
-                            enabled = !saving, modifier = Modifier.semantics { contentDescription = "Show triggers" }) },
-                    )
-                } else if (error == null) {
-                    CircularProgressIndicator()
-                }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = userId != null && !saving, onClick = {
-                val id = userId ?: return@TextButton
-                saving = true
-                error = null
-                scope.launch {
-                    try {
-                        dao.saveProfileAndTriggers(id, method.trim().ifEmpty { null },
-                            brand.trim().ifEmpty { null }, email.trim().ifEmpty { null }, TriggerPreference(profile, showTriggers))
-                        onClose()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        error = "Couldn’t save your changes. Try again."
-                    } finally {
-                        saving = false
+    if (passWordChangeRequested) {
+        ChangePasswordDialog(dao, username, { passWordChangeRequested = false }, scope)
+    } else {
+        AlertDialog(
+            onDismissRequest = { if (!saving) onClose() },
+            title = { Text("Edit Profile") },
+            text = {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(username, style = MaterialTheme.typography.titleMedium)
+                    if (userId != null) {
+                        OutlinedTextField(
+                            method, { method = it }, enabled = !saving,
+                            singleLine = true, label = { Text("Solving method") })
+                        OutlinedTextField(
+                            brand, { brand = it }, enabled = !saving,
+                            singleLine = true, label = { Text("Cube brand") })
+                        OutlinedTextField(
+                            email, { email = it }, enabled = !saving,
+                            singleLine = true, label = { Text("Email") })
+                        ListItem(
+                            headlineContent = { Text("Show triggers") },
+                            trailingContent = {
+                                Switch(
+                                    checked = showTriggers,
+                                    onCheckedChange = { showTriggers = it },
+                                    enabled = !saving,
+                                    modifier = Modifier.semantics {
+                                        contentDescription = "Show triggers"
+                                    })
+                            },
+                        )
+                        ListItem(
+                            headlineContent = {
+                                Button(
+                                    { passWordChangeRequested = !passWordChangeRequested },
+                                    content = { Text("Change Password") }
+                                )
+                            },
+                        )
+                    } else if (error == null) {
+                        CircularProgressIndicator()
                     }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
-            }) { Text("Save") }
-        },
-        dismissButton = { TextButton(enabled = !saving, onClick = onClose) { Text("Cancel") } },
-    )
+            },
+            confirmButton = {
+                TextButton(enabled = userId != null && !saving, onClick = {
+                    val id = userId ?: return@TextButton
+                    saving = true
+                    error = null
+                    scope.launch {
+                        try {
+                            dao.saveProfileAndTriggers(
+                                id,
+                                method.trim().ifEmpty { null },
+                                brand.trim().ifEmpty { null },
+                                email.trim().ifEmpty { null },
+                                TriggerPreference(profile, showTriggers)
+                            )
+                            onClose()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            error = "Couldn’t save your changes. Try again."
+                        } finally {
+                            saving = false
+                        }
+                    }
+                }) { Text("Save") }
+            },
+            dismissButton = { TextButton(enabled = !saving, onClick = onClose) { Text("Cancel") } },
+        )
+    }
 }

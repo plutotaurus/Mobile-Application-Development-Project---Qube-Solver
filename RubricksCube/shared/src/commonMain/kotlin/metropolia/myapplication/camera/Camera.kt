@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.dp
@@ -21,23 +22,24 @@ import metropolia.myapplication.data.Cube
 import metropolia.myapplication.data.CubeColor
 import metropolia.myapplication.data.Cubelet
 import metropolia.myapplication.data.Face
+import metropolia.myapplication.data.local.rememberQubeDatabase
 import metropolia.myapplication.renderingCube.CubeRendering
 import metropolia.myapplication.renderingCube.Vector3i
 import metropolia.myapplication.ui.QubeButton
 import metropolia.myapplication.ui.QubeButtonStyle
 import metropolia.myapplication.ui.QubeScreenTitle
+import metropolia.myapplication.solver.validateCube
 
 @Composable
 fun CameraScreen(
     viewModel: CubeViewModel,
     onNavigateBack: () -> Unit,
-    onSidesCaptured: () -> Unit,
     onNavigateToSolver: () -> Unit
 ) {
 
     var capturedSides by remember { mutableStateOf<List<List<CubeColor>>>(emptyList()) }
 
-    val cube by viewModel.cubeState.collectAsState()
+    var cubeValid by remember { mutableStateOf(false) }
 
     // Camera screen content
     Column(
@@ -51,13 +53,28 @@ fun CameraScreen(
         LaunchedEffect(capturedSides) {
             if (capturedSides.size == 6) {
                 viewModel.updateCubeState(cubeFromSides(capturedSides))
+                try {
+                    validateCube(viewModel.getCubeState())
+                    cubeValid = true
+                } catch (e: Exception) {
+                    cubeValid = false
+                }
             }
         }
 
         if (capturedSides.size == 6) {
             CubeRendering(
                 cube = cube,
-                onCubeChange = { viewModel.updateCubeState(it) },
+                onCubeChange = {
+                    viewModel.updateCubeState(it)
+
+                    try {
+                        validateCube(viewModel.getCubeState())
+                        cubeValid = true
+                    } catch (e: Exception) {
+                        cubeValid = false
+                    }
+                },
                 modifier = Modifier.weight(1f)
             )
         } else {
@@ -73,7 +90,9 @@ fun CameraScreen(
         if (capturedSides.size == 6) {
             QubeButton("Solve", {
                 onNavigateToSolver()
-            }, style = QubeButtonStyle.Text)
+            }, style = QubeButtonStyle.Text,
+                enabled = cubeValid
+            )
         }
 
         QubeButton("Back", {
