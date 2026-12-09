@@ -77,7 +77,6 @@ fun QubeApp(
             CameraScreen(
                 viewModel = viewModel,
                 onNavigateBack = { navcontroller.popBackStack() },
-                onSidesCaptured = {navcontroller.navigate(AppScreen.ColorPicker.name, )},
                 onNavigateToSolver = { navcontroller.navigate("SolveAnimation") }
             )
         }

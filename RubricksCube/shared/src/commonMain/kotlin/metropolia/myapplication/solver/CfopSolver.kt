@@ -156,7 +156,7 @@ private fun Cube.isLastLayerOriented(): Boolean {
     return hasSolvedFirstTwoLayers() && cubelets.count { it.stickers[Face.TOP] == topColor } == 9
 }
 
-private fun validateCube(cube: Cube) {
+fun validateCube(cube: Cube) {
     val expected = Cube.solved().cubelets.associateBy { it.position }
     require(cube.cubelets.size == expected.size && cube.cubelets.map { it.position }.toSet() == expected.keys &&
         cube.cubelets.all { it.stickers.keys == expected.getValue(it.position).stickers.keys }

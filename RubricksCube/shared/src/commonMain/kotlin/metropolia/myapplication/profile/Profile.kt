@@ -71,7 +71,8 @@ fun ProfileScreen(
     val database = rememberQubeDatabase()
     val account = username.takeIf { isLoggedIn }
     if (editRequested && account != null) {
-        key(account) { EditProfileDialog(database.users(), account) { editRequested = false } }
+        key(account) { EditProfileDialog(database.users(), account, { editRequested = false })
+        }
     }
     val progressKey = account?.let { "user:$it" } ?: "guest"
     val legacyProgress = rememberLegacyProgress(progressKey)
