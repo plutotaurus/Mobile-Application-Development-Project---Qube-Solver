@@ -1,4 +1,4 @@
-package metropolia.myapplication
+package metropolia.myapplication.timer
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -29,9 +29,9 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import metropolia.myapplication.CubeThumbnail
 import metropolia.myapplication.data.Cube
 import metropolia.myapplication.data.local.SolveTimeEntity
-import metropolia.myapplication.timer.*
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
@@ -126,9 +126,9 @@ fun TimerScreen(onNavigateBack: () -> Unit) {
             timer = timer.press(now())
         }
     }
-    val onRelease by rememberUpdatedState<() -> Unit> { timer = timer.release(now()) }
-    val onCancel by rememberUpdatedState<() -> Unit> { timer = timer.cancel() }
-    val onDnf by rememberUpdatedState<() -> Unit> {
+    val onRelease by rememberUpdatedState { timer = timer.release(now()) }
+    val onCancel by rememberUpdatedState { timer = timer.cancel() }
+    val onDnf by rememberUpdatedState {
         if (timer.phase == TimerPhase.RUNNING) {
             timer = timer.copy(phase = TimerPhase.IDLE, elapsedMillis = 0)
             val completed = Solve(-1L, requireNotNull(scramble))
@@ -235,7 +235,7 @@ fun TimerScreen(onNavigateBack: () -> Unit) {
                             } else if (canStart && timer.phase == TimerPhase.IDLE) {
                                 onPress()
                                 scope.launch {
-                                    delay(SolveTimer.HOLD_MILLIS)
+                                    delay(SolveTimer.HOLD_MILLIS.milliseconds)
                                     onRelease()
                                 }
                                 true

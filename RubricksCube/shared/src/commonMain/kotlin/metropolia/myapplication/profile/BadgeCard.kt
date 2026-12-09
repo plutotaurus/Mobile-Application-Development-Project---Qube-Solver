@@ -1,4 +1,4 @@
-package metropolia.myapplication
+package metropolia.myapplication.profile
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*

@@ -112,15 +112,13 @@ fun parseMoveSequence(input: String): List<SequenceMove>? {
     val result = mutableListOf<SequenceMove>()
 
     for (token in normalizeMoveNotation(input).split(' ')) {
-        when {
-            token in moveMap -> {
+        when (token) {
+            in moveMap -> {
                 result.add(SequenceMove.FaceTurn(moveMap[token]!!))
             }
-
-            token in rotationMap -> {
+            in rotationMap -> {
                 result.add(SequenceMove.CubeTurn(rotationMap[token]!!))
             }
-
             else -> return null
         }
     }

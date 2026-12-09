@@ -1,4 +1,4 @@
-package metropolia.myapplication
+package metropolia.myapplication.profile
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,20 +14,67 @@ import rubrickscube.shared.generated.resources.medal_bronze_prize_svgrepo_com
 import rubrickscube.shared.generated.resources.medal_gold_winner_2_svgrepo_com
 import rubrickscube.shared.generated.resources.medal_silver_badge_svgrepo_com
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BadgesScreen(
     onNavigateBack: () -> Unit
 ) {
     val allBadges = listOf(
-        Badge("1", "Gold Solver", Res.drawable.medal_gold_winner_2_svgrepo_com, true, BadgeRarity.LEGENDARY),
-        Badge("2", "Silver Solver", Res.drawable.medal_silver_badge_svgrepo_com, true, BadgeRarity.RARE),
-        Badge("3", "Bronze Solver", Res.drawable.medal_bronze_prize_svgrepo_com, true, BadgeRarity.COMMON),
-        Badge("4", "Speedster", Res.drawable.medal_gold_winner_2_svgrepo_com, false, BadgeRarity.COMMON),
-        Badge("5", "Master", Res.drawable.medal_silver_badge_svgrepo_com, false, BadgeRarity.COMMON),
-        Badge("6", "Expert", Res.drawable.medal_bronze_prize_svgrepo_com, false, BadgeRarity.COMMON),
-        Badge("7", "Champion", Res.drawable.medal_gold_winner_2_svgrepo_com, false, BadgeRarity.COMMON),
-        Badge("8", "Legend", Res.drawable.medal_silver_badge_svgrepo_com, false, BadgeRarity.LEGENDARY)
+        Badge(
+            "1",
+            "Gold Solver",
+            Res.drawable.medal_gold_winner_2_svgrepo_com,
+            true,
+            BadgeRarity.LEGENDARY
+        ),
+        Badge(
+            "2",
+            "Silver Solver",
+            Res.drawable.medal_silver_badge_svgrepo_com,
+            true,
+            BadgeRarity.RARE
+        ),
+        Badge(
+            "3",
+            "Bronze Solver",
+            Res.drawable.medal_bronze_prize_svgrepo_com,
+            true,
+            BadgeRarity.COMMON
+        ),
+        Badge(
+            "4",
+            "Speedster",
+            Res.drawable.medal_gold_winner_2_svgrepo_com,
+            false,
+            BadgeRarity.COMMON
+        ),
+        Badge(
+            "5",
+            "Master",
+            Res.drawable.medal_silver_badge_svgrepo_com,
+            false,
+            BadgeRarity.COMMON
+        ),
+        Badge(
+            "6",
+            "Expert",
+            Res.drawable.medal_bronze_prize_svgrepo_com,
+            false,
+            BadgeRarity.COMMON
+        ),
+        Badge(
+            "7",
+            "Champion",
+            Res.drawable.medal_gold_winner_2_svgrepo_com,
+            false,
+            BadgeRarity.COMMON
+        ),
+        Badge(
+            "8",
+            "Legend",
+            Res.drawable.medal_silver_badge_svgrepo_com,
+            false,
+            BadgeRarity.LEGENDARY
+        )
     )
 
     Scaffold(

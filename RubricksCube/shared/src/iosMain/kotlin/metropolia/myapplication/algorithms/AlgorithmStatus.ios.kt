@@ -2,6 +2,7 @@ package metropolia.myapplication
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import metropolia.myapplication.algorithms.AlgorithmStatus
 import platform.Foundation.NSUserDefaults
 
 @Composable

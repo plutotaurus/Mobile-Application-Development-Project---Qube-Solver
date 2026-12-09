@@ -39,7 +39,7 @@ fun CubeThumbnail(
                 color = color.color
             )
 
-            // Draw sticker border lines
+            // Draw sticker borderlines
             drawPath(
                 path = path,
                 color = Color.Black,

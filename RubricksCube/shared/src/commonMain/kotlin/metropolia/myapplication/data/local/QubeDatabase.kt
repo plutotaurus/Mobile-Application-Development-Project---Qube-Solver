@@ -41,7 +41,6 @@ internal abstract class QubeDatabase : RoomDatabase() {
     abstract fun badges(): BadgeDao
 }
 
-@Suppress("KotlinNoActualForExpect")
 internal expect object QubeDatabaseConstructor : RoomDatabaseConstructor<QubeDatabase> {
     override fun initialize(): QubeDatabase
 }

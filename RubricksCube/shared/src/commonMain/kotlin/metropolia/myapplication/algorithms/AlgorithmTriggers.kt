@@ -1,4 +1,4 @@
-package metropolia.myapplication
+package metropolia.myapplication.algorithms
 
 import metropolia.myapplication.data.normalizeMoveNotation
 

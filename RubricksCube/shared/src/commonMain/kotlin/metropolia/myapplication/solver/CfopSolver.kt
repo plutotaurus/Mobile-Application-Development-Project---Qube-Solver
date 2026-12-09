@@ -129,10 +129,10 @@ private fun findLastLayerMoves(
         return null
     }
 
-    for (algorithm in catalog.filter { it.stage == stage }) {
-        val original = match(algorithm.original) ?: continue
-        return algorithm.favourite?.let {
-            checkNotNull(match(it)) { "Favourite for ${algorithm.id} does not solve its $stage case." }
+    for ((id, _, original1, favourite) in catalog.filter { it.stage == stage }) {
+        val original = match(original1) ?: continue
+        return favourite?.let {
+            checkNotNull(match(it)) { "Favourite for $id does not solve its $stage case." }
         } ?: original
     }
     throw IllegalArgumentException("No $stage case matches this cube state.")

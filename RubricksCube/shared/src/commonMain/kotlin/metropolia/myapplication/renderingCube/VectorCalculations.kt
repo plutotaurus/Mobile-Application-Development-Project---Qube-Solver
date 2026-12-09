@@ -1,8 +1,6 @@
 package metropolia.myapplication.renderingCube
 
 import metropolia.myapplication.data.Face
-
-
 data class Vector3i(
     var x: Int,
     var y: Int,
